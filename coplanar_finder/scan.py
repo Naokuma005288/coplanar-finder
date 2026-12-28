@@ -6,9 +6,8 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 from . import core
 
@@ -88,7 +87,7 @@ def _read(depsgraph, names):
         if inst.is_instance:
             name = f"{name} [{ob.original.name} {count[name]}]"
         simple = ob.original.type == 'MESH' and not ob.original.modifiers and not ob.original.data.shape_keys
-        pieces.append(_Piece(name, ob.original.name, inst.is_instance, corners, co[corners], simple))
+        pieces.append(_Piece(name, ob.original, inst.is_instance, corners, co[corners], simple))
     return pieces
 
 
@@ -161,12 +160,13 @@ def fix(context, step=0.001, names=None, only=None, **settings):
         if key in fixed:  # both sides cannot be moved
             skipped[pieces[key[0]].name] = fixed[key]
             continue
-        moves[pieces[key[0]].original].append((key, d))
+        ob = pieces[key[0]].original  # the object itself: names repeat when files are linked
+        moves[ob.as_pointer()].append((ob, key, d))
     moved = 0
-    for name, work in moves.items():
-        ob = bpy.data.objects[name]
+    for work in moves.values():
+        ob = work[0][0]
         shift = defaultdict(lambda: np.zeros(3))
-        for key, d in work:
+        for _, key, d in work:
             piece, patch = pieces[key[0]], patches[key]
             for v in np.unique(piece.corners[patch.triangles]):
                 shift[int(v)] -= patch.normal * d * step
@@ -193,10 +193,10 @@ def fix_all(context, step=0.001, passes=6, **settings):
 
 
 def _why_not(piece):
-    ob = bpy.data.objects.get(piece.original)
+    ob = piece.original
     if piece.instanced:
         return "instance"
-    if ob is None or not piece.simple:
+    if not piece.simple:
         return "modifiers, shape keys or not a mesh"
     if ob.library or ob.data.library or ob.override_library:
         return "linked from another file"
@@ -205,9 +205,3 @@ def _why_not(piece):
     if ob.mode != 'OBJECT':
         return "not in Object Mode"
     return None
-
-
-def view_matrix(hit, distance):
-    """Camera-like matrix that looks at a hit from its front."""
-    n = Vector(hit.normal)
-    return Matrix.Translation(Vector(hit.centre) + n * distance) @ n.to_track_quat('Z', 'Y').to_matrix().to_4x4()

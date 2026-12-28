@@ -83,6 +83,19 @@ def test_stack_of_three():
     close(max(v.co.z for v in bpy.data.objects["C"].data.vertices), 0.498, 1e-6)
 
 
+def test_new_search_selects_first_line():
+    clear()
+    for i in range(3):
+        box(f"Big{i}", (2, 2, 1), (i * 5, 0, 0))
+        box(f"Small{i}", (1, 1, 1), (i * 5, 0, 0))
+    s = C.scene.coplanar_finder
+    bpy.ops.coplanar.find()
+    assert len(s.hits) == 6
+    s.active = 4
+    bpy.ops.coplanar.find()
+    assert s.active == 0, s.active
+
+
 def test_moved_face_meets_a_third():
     clear()
     box("Big", (3, 3, 1))

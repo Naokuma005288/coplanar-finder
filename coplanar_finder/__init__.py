@@ -40,7 +40,7 @@ def _show(self, context):
     for ob in context.selected_objects:
         ob.select_set(False)
     for name in (hit.a, hit.b):
-        ob = context.view_layer.objects.get(name.split(" [")[0])
+        ob = context.view_layer.objects.get(name) or context.view_layer.objects.get(name.rsplit(" [", 1)[0])
         if ob and ob.visible_get():
             ob.select_set(True)
             context.view_layer.objects.active = ob
@@ -79,10 +79,10 @@ class CoplanarSettings(PropertyGroup):
 
 def _store(settings, hits):
     settings.hits.clear()
+    settings.active = 0  # while the list is empty, so that the view does not jump
     for h in hits:
         item = settings.hits.add()
         item.a, item.b, item.area, item.centre, item.normal = h.a, h.b, h.area, h.centre, h.normal
-    settings["active"] = 0
     settings.searched = True
 
 
@@ -138,7 +138,7 @@ class COPLANAR_OT_fix(Operator):
 
 class COPLANAR_UL_hits(UIList):
     def draw_item(self, context, layout, data, item, icon, active_data, active_propname, index=0, flt_flag=0):
-        row = layout.split(factor=0.75)
+        row = layout.split(factor=0.62)
         row.label(text=f"{item.a}  |  {item.b}" if item.a != item.b else item.a, translate=False)
         unit = f"{item.area:.2f} m²" if item.area >= 0.1 else f"{item.area * 1e4:.1f} cm²"
         row.label(text=unit, translate=False)
@@ -160,6 +160,7 @@ class COPLANAR_PT_panel(Panel):
         if s.hits:
             layout.template_list("COPLANAR_UL_hits", "", s, "hits", s, "active", rows=6)
             layout.prop(s, "step")
+            layout.label(text="Move Apart")
             row = layout.row(align=True)
             row.operator("coplanar.fix", text="Chosen").which = 'ACTIVE'
             row.operator("coplanar.fix", text="All").which = 'ALL'

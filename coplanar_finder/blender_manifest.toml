@@ -1,14 +1,18 @@
 schema_version = "1.0.0"
 id = "coplanar_finder"
-version = "0.1.0"
+version = "0.1.1"
 name = "Coplanar Finder"
 tagline = "Find and fix overlapping faces that flicker (z-fighting)"
 maintainer = "KokoroNe_AI"
 type = "add-on"
+website = "https://github.com/Naokuma005288/coplanar-finder"
 tags = ["Mesh", "Game Engine", "Scene"]
 blender_version_min = "4.2.0"
 license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 KokoroNe_AI"]
+
+[permissions]
+files = "Write the results to a file when --json is given"
 
 [build]
 paths_exclude_pattern = ["__pycache__/", "*.pyc"]

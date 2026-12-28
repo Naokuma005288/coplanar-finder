@@ -25,12 +25,14 @@ Only numpy is used, which comes with Blender.
 
 ## Install
 
-Blender 4.2 or later.
+Blender 4.2 or later. Tested with 5.0 on Windows.
 
 1. Download the zip from the Releases page
 2. In Blender: *Edit > Preferences > Get Extensions > Install from Disk*
 
 The panel is in the sidebar of the 3D View (`N`), tab *Coplanar*.
+
+![Panel](docs/panel.png)
 
 ## Settings
 
